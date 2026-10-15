@@ -42,7 +42,7 @@ class IPSLgrabber:
         return exercise
 
     def get_domain(varia,freq_input):
-        if varia in ['chldiatos', 'dfe', 'dissic', 'dissocos', 'epc100', 'epsi100', 'fgo2', 'hfds', 'limfediat', 'limirrdiat', 'limndiat', 'masso', 'msftyz', 'no3os', 'o2os', 'phydiatos', 'po4', 'si', 'so', 'talk', 'tauuo', 'thetao', 'tos', 'uo', 'vo', 'wmo', 'zmesoos', 'zos', 'chlmiscos', 'dfeos', 'dissicos', 'dpco2', 'epcalc100', 'fgco2', 'friver', 'intpp', 'limfemisc', 'limirrmisc', 'limnmisc', 'mlotst', 'no3', 'o2', 'ph', 'phymiscos', 'po4os', 'sios', 'sos', 'talkos', 'tauvo', 'thkcello', 'umo', 'vmo', 'wfo', 'wo', 'zmicroos', 'zostoga']: 
+        if varia in ['chldiatos', 'dfe', 'dissic', 'dissocos', 'epc100', 'epsi100', 'fgo2', 'hfds', 'limfediat', 'limirrdiat', 'limndiat', 'masso', 'msftyz', 'no3os', 'o2os', 'phydiatos', 'po4', 'si', 'so', 'talk', 'tauuo', 'thetao', 'tos', 'uo', 'vo', 'wmo', 'zmesoos', 'zos', 'chlmiscos', 'dfeos', 'dissicos', 'dpco2', 'epcalc100', 'fgco2', 'friver', 'intpp', 'limfemisc', 'limirrmisc', 'limnmisc', 'mlotst', 'no3', 'o2', 'o2sat', 'ph', 'phymiscos', 'po4os', 'sios', 'sos', 'talkos', 'tauvo', 'thkcello', 'umo', 'vmo', 'wfo', 'wo', 'zmicroos', 'zostoga']: 
             domain = 'O'
         elif varia in ['siconc', 'sisnthick', 'sispeed', 'sitemptop', 'sithick', 'siu', 'siv', 'sivol']:
             domain = 'SI'
@@ -159,4 +159,22 @@ class IPSLgrabber:
             print(dz) 
         
         return dz
+
+    
+    def get_depth_bnds(varia,run,freq_input='monthly',verbose_level=1):
+        
+        # get the list of files
+        files = IPSLgrabber.get_filelist(varia,run,freq_input)
+        if verbose_level > 0:
+            print(files)
+
+        # open the dataset and choose data array
+        if len(files)>1:
+            ff = files[0]
+        else:
+            ff = files
+        ds = DataFuncs.open_dataset(ff)
+        depth_bnds = ds['lev_bnds'].values
+        
+        return depth_bnds
  

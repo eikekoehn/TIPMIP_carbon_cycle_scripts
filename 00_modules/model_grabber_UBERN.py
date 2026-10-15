@@ -53,7 +53,7 @@ class UBERNgrabber:
             domain = 'LP'
         elif freq_input == 'monthly' and varia in ['epc100', 'dissic', 'chldiatos', 'no3os', 'intpp', 'fgco2', 'epcalc100', 'fgo2', 'po4os', 'intppdiat', 'intdic', 'chlos', 'o2os']:
             domain = 'OB'
-        elif freq_input == 'monthly' and varia in ['talk', 'ph', 'no3', 'o2']:
+        elif freq_input == 'monthly' and varia in ['talk', 'ph', 'no3', 'o2','o2sat']:
             domain = 'OB'
         elif freq_input == 'yearly' and varia in ['po4', 'no3', 'si', 'dfe', 'o2']:
             domain = 'OB'
@@ -88,9 +88,9 @@ class UBERNgrabber:
             domain_suffix = ''
         elif freq_input == 'monthly' and varia in ['tsl', 'residualFrac', 'evspsblsoi', 'cVeg', 'evspsblveg', 'cSoil', 'lai', 'fFireAll', 'cropFrac', 'npp', 'rhSoil', 'cLand', 'mrsol', 'burntFractionAll', 'cWood', 'sftgif', 'mrsll', 'landCoverFrac', 'mrro', 'gpp', 'nbp', 'ra', 'vegFrac', 'mrfso', 'treeFrac', 'grassFrac', 'grassFracC3', 'rh', 'mrsos', 'mrtws', 'fracLut', 'pastureFrac', 'cRoot', 'grassFracC4', 'mrsfl', 'cLeaf', 'nep', 'tran', 'mrso']:
             domain_suffix = ''
-        elif freq_input == 'monthly' and varia in ['epc100', 'dissic', 'chldiatos', 'no3os', 'intpp', 'fgco2', 'epcalc100', 'fgo2', 'po4os', 'intppdiat', 'intdic', 'chlos', 'o2os']:
+        elif freq_input == 'monthly' and varia in ['epc100', 'chldiatos', 'no3os', 'intpp', 'fgco2', 'epcalc100', 'fgo2', 'po4os', 'intppdiat', 'intdic', 'chlos', 'o2os']:
             domain_suffix = ''
-        elif freq_input == 'monthly' and varia in ['talk', 'ph', 'no3', 'o2']:
+        elif freq_input == 'monthly' and varia in ['dissic','talk', 'ph', 'no3', 'o2','o2sat']:
             domain_suffix = 'Lev'
         elif freq_input == 'yearly' and varia in ['po4', 'no3', 'si', 'dfe', 'o2']:
             domain_suffix = 'Lev'
@@ -129,14 +129,14 @@ class UBERNgrabber:
         domain = UBERNgrabber.get_domain(varia,freq_input)
         if domain in ['AP','LI','LP']:
             #area_file = '/home/ekoehn/jobs/jupyter/TipESM/carbon_cycle_reversibility/model_grids/areacella_fx_GFDL-ESM2M_historical_r0i0p0.nc'
-            area_file = '/projets/TipESM/UBERN/CMIP6Plus/TIPMIP/UBERN/GFDL-ESM2M/esm-piControl/r1i1p1f1/APfx/areacella/gn/v20250510/areacella_APfx_GFDL-ESM2M_esm-piControl_r1i1p1f1_gn.nc'
+            area_file = '/projets/TipESM/UBERN/CMIP6Plus/TIPMIP/UBERN/GFDL-ESM2M/esm-piControl/r1i1p1f1/APfx/areacella/gn/v20260915/areacella_APfx_GFDL-ESM2M_esm-piControl_r1i1p1f1_gn.nc' # v20250510
             area_ds = xr.open_dataset(area_file)
             area = area_ds['areacella'].compute()
             #area = area.rename({'lat':'latitude','lon':'longitude'})
             area_ds.close()
         elif domain in ['OB','OP','SI']:
             #area_file = '/home/ekoehn/jobs/jupyter/TipESM/carbon_cycle_reversibility/model_grids/areacello_Ofx_GFDL-ESM2M_faf-all_r1i1p1f1_gn.nc'
-            area_file = '/projets/TipESM/UBERN/CMIP6Plus/TIPMIP/UBERN/GFDL-ESM2M/esm-piControl/r1i1p1f1/OPfx/areacello/gn/v20250510/areacello_OPfx_GFDL-ESM2M_esm-piControl_r1i1p1f1_gn.nc'
+            area_file = '/projets/TipESM/UBERN/CMIP6Plus/TIPMIP/UBERN/GFDL-ESM2M/esm-piControl/r1i1p1f1/OPfx/areacello/gn/v20260915/areacello_OPfx_GFDL-ESM2M_esm-piControl_r1i1p1f1_gn.nc' # v20250510
             area_ds = xr.open_dataset(area_file)
             area = area_ds['areacello'].fillna(0).compute()
             #area = area.rename({'lat':'geolat_t','lon':'geolon_t'})
@@ -157,9 +157,9 @@ class UBERNgrabber:
         grid = UBERNgrabber.get_grid()
         domain_suffix = UBERNgrabber.get_domain_suffix(varia,freq_input)
 
-        data_path = f'{rootdir}/{run}/{member}/{domain}{freq}{domain_suffix}/{varia}/{grid}/v*' 
+        data_path = f'{rootdir}/{run}/{member}/{domain}{freq}{domain_suffix}/{varia}/{grid}/v20260915' #v*' 
         pattern = f"/{varia}*_{grid}_*.nc" 
-        #print(data_path+pattern)
+        print(data_path+pattern)
         file_list = sorted(glob.glob(data_path+pattern,recursive=True))
         file_list_filtered = MISCgrabber.filter_longest_period_files(file_list)
         
@@ -178,7 +178,7 @@ class UBERNgrabber:
 
     def get_area_fraction(varia):
         if varia in ['nbp','npp','cLand','cVeg','cSoil','cLitter','cCwd','cProduct','cLeaf','cStem','cRoot','cWood','cSoilFast','cSoilMedium','cSoilSlow','cSoilAbove1m']:
-            indir = '/projets/TipESM/UBERN/CMIP6Plus/TIPMIP/UBERN/GFDL-ESM2M/esm-piControl/r1i1p1f1/APfx/sftlf/gn/v20250510'
+            indir = '/projets/TipESM/UBERN/CMIP6Plus/TIPMIP/UBERN/GFDL-ESM2M/esm-piControl/r1i1p1f1/APfx/sftlf/gn/v20260915' # v20250510
             land_area_fraction_ds = xr.open_dataset(f'{indir}/sftlf_APfx_GFDL-ESM2M_esm-piControl_r1i1p1f1_gn.nc')
             area_fraction = land_area_fraction_ds.sftlf/100. 
         #elif varia in ['fgco2']:
@@ -222,4 +222,21 @@ class UBERNgrabber:
             print(dz) 
         
         return dz
+
+    def get_depth_bnds(varia,run,freq_input='monthly',verbose_level=1):
+        
+        # get the list of files
+        files = UBERNgrabber.get_filelist(varia,run,freq_input)
+        if verbose_level > 0:
+            print(files)
+
+        # open the dataset and choose data array
+        if len(files)>1:
+            ff = files[0]
+        else:
+            ff = files
+        ds = DataFuncs.open_dataset(ff)
+        depth_bnds = ds['olevel_bnds'].values
+        
+        return depth_bnds
  

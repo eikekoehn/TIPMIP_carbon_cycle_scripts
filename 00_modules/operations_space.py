@@ -276,7 +276,7 @@ class SpaceOperator:
     
         return integral
 
-    def calc_vertical_mean(da, thickness_weights, mask=None, dims=None):
+    def calc_vertical_mean_OLD(da, thickness_weights, mask=None, dims=None):
         import xarray as xr
     
         # --------------------------------------------------
@@ -321,5 +321,46 @@ class SpaceOperator:
         vertical_mean.attrs = da.attrs.copy()
         vertical_mean.attrs["long_name"] = f"vertical mean of {da.name} (weighted)"
         
-        return vertical_mean.compute()
+        return vertical_mean # .compute()
+
+
+    def calc_vertical_mean(da, thickness_weights, mask=None, dim=None):
+        import xarray as xr
+    
+        if dim is None:
+            candidates = {
+                "lev", "level", "levelo", "olevel",
+                "depth", "deptho", "plev", "z_t", "plev19"
+            }
+    
+            dims = [d for d in da.dims if d.lower() in candidates]
+    
+            if len(dims) != 1:
+                raise ValueError(
+                    f"Could not uniquely identify vertical dimension: {dims}"
+                )
+    
+            dim = dims[0]
+    
+        da, thickness_weights = xr.align(
+            da,
+            thickness_weights,
+            join="inner",
+            copy=False,
+        )
+    
+        if mask is not None:
+            da = da.where(mask)
+    
+        result = (
+            (da * thickness_weights).sum(dim=dim)
+            / thickness_weights.sum(dim=dim)
+        )
+    
+        result.attrs = da.attrs.copy()
+        result.attrs["long_name"] = (
+            f"vertical mean of {da.name or 'variable'} (weighted)"
+        )
+    
+        return result
         
